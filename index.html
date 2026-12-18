@@ -2,74 +2,226 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cloud Cafe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloud Cafe | Coffee in Chennai</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800&family=Manrope:wght@400;500;700&display=swap">
 <style>
-  body { font-family: Arial, sans-serif; margin: 0; background: #faf6f0; color: #222; }
-  header { background: #6b4226; color: #fff; padding: 24px; text-align: center; }
-  main { padding: 24px; text-align: center; }
-  #chat { position: fixed; right: 16px; bottom: 16px; width: 320px; max-width: calc(100% - 32px);
-          background: #fff; border: 1px solid #ccc; border-radius: 10px; display: flex;
-          flex-direction: column; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
-  #title { background: #6b4226; color: #fff; padding: 10px; }
-  #log { height: 260px; overflow-y: auto; padding: 10px; background: #fff; }
-  .msg { margin: 6px 0; padding: 8px 10px; border-radius: 8px; max-width: 85%; color: #222; }
-  .bot { background: #eee; }
-  .user { background: #d9b99b; margin-left: auto; }
-  form { display: flex; border-top: 1px solid #ccc; }
-  input { flex: 1; border: 0; padding: 10px; font-size: 14px; }
-  button { border: 0; background: #6b4226; color: #fff; padding: 0 14px; cursor: pointer; }
+  :root { --peach:#f1d6b8; --cream:#faf0e3; --brown:#2b1b12; --tan:#c99a5b; --dark:#1f1510;
+          --stencil:"Big Shoulders Stencil Display", Impact, "Arial Narrow", sans-serif; --sans:Manrope, "Segoe UI", Arial, sans-serif; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--brown); font: 16px/1.6 var(--sans); }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--brown); outline-offset: 3px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .btn { display: inline-block; font: 700 14px var(--sans); padding: 11px 24px; border-radius: 999px; border: 0; background: var(--brown); color: #fff; cursor: pointer; }
+  .btn.tan { background: var(--tan); color: var(--brown); } .btn:hover { filter: brightness(1.15); }
+
+  .hero { background: linear-gradient(160deg, var(--peach), #f8e6d0 70%); }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; gap: 12px; flex-wrap: wrap; }
+  .logo { font: 800 24px var(--stencil); letter-spacing: .04em; }
+  nav ul { display: flex; gap: 6px; list-style: none; margin: 0; padding: 5px; background: rgba(255,255,255,.55); border-radius: 999px; font-size: 14px; font-weight: 500; }
+  nav ul a { display: block; padding: 7px 18px; border-radius: 999px; } nav ul a.on, nav ul a:hover { background: var(--brown); color: #fff; }
+  .heroin { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 24px; padding: 28px 0 64px; }
+  .heroin small { font: 500 20px var(--sans); }
+  .heroin h1 { font: 800 clamp(76px, 14vw, 150px)/.88 var(--stencil); letter-spacing: .02em; margin: 6px 0 18px; }
+  .heroin p { max-width: 27em; margin: 0 0 24px; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .art { width: 100%; max-width: 420px; justify-self: center; }
+  .art svg, .art img { width: 100%; height: auto; }
+  #stage { display: none; aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: pan-y;
+            background: radial-gradient(circle at 40% 32%, #4a362a, #231712 68%); box-shadow: 0 26px 50px rgba(43,27,18,.35); overflow: hidden; }
+  #stage:active { cursor: grabbing; } #stage canvas { display: block; width: 100%; height: 100%; }
+
+  .band { background: var(--dark); color: var(--peach); }
+  .band .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding-top: 20px; padding-bottom: 20px; text-align: center; font-weight: 500; }
+  .band span::before { content: "\2726"; margin-right: 10px; color: var(--tan); }
+
+  section { padding: 64px 0; }
+  h2 { font: 800 clamp(34px, 5vw, 54px)/1 var(--stencil); letter-spacing: .03em; margin: 0 0 6px; }
+  .sub { margin: 0 0 28px; }
+  .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .item { display: flex; align-items: center; gap: 16px; background: #fff; border-radius: 18px; padding: 14px 18px; box-shadow: 0 6px 18px rgba(43,27,18,.08); }
+  .item svg { width: 64px; height: 90px; flex: none; }
+  .item div { flex: 1; } .item b { display: block; font-size: 18px; } .item small { color: #7a6556; }
+  .item .price { font: 800 24px var(--stencil); letter-spacing: .03em; margin-right: 4px; }
+  .item .btn { padding: 7px 16px; font-size: 13px; }
+
+  .visit { background: var(--peach); }
+  .visit .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  .status { display: inline-block; font-weight: 700; padding: 5px 14px; border-radius: 999px; background: var(--brown); color: #fff; margin-bottom: 14px; }
+  .status.closed { background: #8c2f1d; }
+  .visit p { margin: 4px 0; }
+  .promo { background: var(--brown); color: var(--peach); border-radius: 22px; padding: 32px; }
+  .promo h3 { font: 800 34px/1 var(--stencil); letter-spacing: .03em; margin: 0 0 8px; color: #fff; }
+  footer { background: var(--dark); color: #c9b49c; padding: 22px 0 calc(22px + env(safe-area-inset-bottom, 0px)); font-size: 14px; text-align: center; }
+
+  #launch { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+  #panel { position: fixed; right: 18px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); width: 340px; max-width: calc(100% - 36px); z-index: 5;
+           background: #fff; border-radius: 18px; overflow: hidden; display: none; flex-direction: column; box-shadow: 0 14px 34px rgba(0,0,0,.35); }
+  #panel.open { display: flex; }
+  #head { background: var(--brown); color: #fff; padding: 12px 16px; font: 700 16px var(--sans); display: flex; justify-content: space-between; }
+  #head button { background: none; border: 0; color: #fff; font-size: 20px; cursor: pointer; }
+  #log { height: 250px; overflow-y: auto; padding: 12px; background: var(--cream); font-size: 15px; line-height: 1.4; }
+  .msg { margin: 6px 0; padding: 8px 12px; border-radius: 14px; max-width: 86%; }
+  .bot { background: #fff; border: 1px solid #e6d6c2; } .user { background: var(--tan); margin-left: auto; }
+  #chips { display: flex; gap: 6px; padding: 8px 12px 0; flex-wrap: wrap; }
+  #chips button { font: 500 13px var(--sans); border: 2px solid var(--brown); background: #fff; color: var(--brown); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
+  #chips button:hover { background: var(--brown); color: #fff; }
+  #form { display: flex; gap: 8px; padding: 10px 12px; }
+  #text { flex: 1; min-width: 0; border: 2px solid var(--peach); border-radius: 999px; padding: 8px 14px; font: 15px var(--sans); }
+  #form .btn { padding: 8px 16px; }
+  @media (max-width: 760px) { .heroin, .visit .wrap { grid-template-columns: 1fr; } nav ul a { padding: 6px 11px; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<header><h1>Cloud Cafe</h1></header>
-<main><p>Fresh coffee, tea and cakes. Ask our assistant anything!</p></main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="kraft" x1="0" x2="1"><stop offset="0" stop-color="#a87530"/><stop offset=".45" stop-color="#e0b266"/><stop offset="1" stop-color="#9a6a29"/></linearGradient>
+  <symbol id="mini" viewBox="0 0 100 140">
+    <path d="M24 40h52l-7 88q-19 7-38 0z" fill="url(#kraft)"/><path d="M27 72h46l-2 30H29z" fill="var(--s, #5a3a22)"/>
+    <rect x="18" y="22" width="64" height="18" rx="8" fill="#f7f2ea"/><rect x="25" y="10" width="50" height="16" rx="7" fill="#fff"/>
+  </symbol>
+</defs></svg>
 
-<div id="chat">
-  <div id="title">Cafe Assistant</div>
+<header class="hero" id="top"><div class="wrap">
+  <nav><a class="logo" href="#top">CLOUD CAFE</a>
+    <ul><li><a class="on" href="#top">Home</a></li><li><a href="#menu">Coffee</a></li><li><a href="#visit">Visit</a></li></ul>
+    <a class="btn" href="#visit">Visit us</a></nav>
+  <div class="heroin">
+    <div><small>The Cloud Cafe</small><h1>COFFEE</h1>
+      <p>Freshly roasted beans, poured hot on Gandhi Street, Chennai. Stop in, take a cup to go, or ask our assistant what to try first.</p>
+      <div class="btns"><a class="btn" href="#menu">Order Now</a><a class="btn tan" href="#menu">View Menu</a></div></div>
+    <div class="art">
+      <div id="stage" role="img" aria-label="Rotating 3D takeaway coffee cup. Drag to spin it."></div>
+      <svg id="fallback" viewBox="0 0 400 400" role="img" aria-label="Takeaway coffee cup splashing coffee in front of a dark circle">
+        <circle cx="215" cy="215" r="150" fill="#231712"/>
+        <g fill="#8a5530"><path d="M104 150c-18-38 22-58 12-92 30 28 40 60 30 92z"/><path d="M318 130c14-30-14-50-4-78-24 24-28 50-20 78z"/>
+          <path d="M150 96c-10-24 12-34 6-54 18 16 22 34 16 54z"/><circle cx="96" cy="188" r="7"/><circle cx="332" cy="176" r="9"/><circle cx="196" cy="40" r="6"/><circle cx="288" cy="62" r="8"/></g>
+        <g transform="rotate(16 215 215)">
+          <path d="M165 150h100l-16 180q-34 10-68 0z" fill="url(#kraft)"/>
+          <path d="M169 212h92l-6 62h-80z" fill="#5a3a22"/><text x="215" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#f1d6b8" font-family="Arial, sans-serif">CLOUD CAFE</text>
+          <rect x="153" y="124" width="124" height="30" rx="10" fill="#f7f2ea"/><rect x="165" y="104" width="100" height="24" rx="9" fill="#fff"/><rect x="200" y="112" width="30" height="6" rx="3" fill="#d8cfc0"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div></header>
+
+<div class="band"><div class="wrap"><span>Open daily, 8 AM to 10 PM</span><span>Coffee from Rs. 120</span><span>Baked fresh every morning</span></div></div>
+
+<section id="menu"><div class="wrap"><h2>COFFEE PRODUCTS</h2><p class="sub">Pick a cup. Order at the counter, or ask the assistant for a recommendation.</p>
+  <div class="list">
+    <div class="item"><svg viewBox="0 0 100 140" style="--s:#5a3a22"><use href="#mini"/></svg><div><b>Filter Kaapi</b><small>Strong decoction, hot milk</small></div><span class="price">Rs. 120</span><a class="btn" href="#visit">Order</a></div>
+    <div class="item"><svg viewBox="0 0 100 140" style="--s:#7a4a2a"><use href="#mini"/></svg><div><b>Cappuccino</b><small>Espresso with thick foam</small></div><span class="price">Rs. 160</span><a class="btn" href="#visit">Order</a></div>
+    <div class="item"><svg viewBox="0 0 100 140" style="--s:#3d4f3a"><use href="#mini"/></svg><div><b>Caffe Latte</b><small>Smooth and milky</small></div><span class="price">Rs. 180</span><a class="btn" href="#visit">Order</a></div>
+    <div class="item"><svg viewBox="0 0 100 140" style="--s:#2b1b12"><use href="#mini"/></svg><div><b>Cold Brew</b><small>Steeped for 14 hours</small></div><span class="price">Rs. 190</span><a class="btn" href="#visit">Order</a></div>
+  </div></div></section>
+
+<section class="visit" id="visit"><div class="wrap">
+  <div><h2>FIND US</h2><span class="status" id="status">Checking hours</span>
+    <p><b>Address</b><br>12 Gandhi Street, Chennai, Tamil Nadu</p><p><b>Hours</b><br>Every day, 8 AM to 10 PM</p></div>
+  <div class="promo"><h3>Not sure what to order?</h3><p>Ask our assistant about the menu, hours or how to find us.</p><button class="btn tan" type="button" id="ask">Ask the assistant</button></div>
+</div></section>
+
+<footer>Cloud Cafe is a demo site built for the CodeAlpha Cloud Computing internship.</footer>
+
+<button class="btn tan" id="launch" type="button" aria-expanded="false" aria-controls="panel">Chat with us</button>
+<div id="panel" role="dialog" aria-label="Cafe assistant">
+  <div id="head"><span>Cafe assistant</span><button type="button" id="close" aria-label="Close chat">×</button></div>
   <div id="log" aria-live="polite"></div>
-  <form id="form">
-    <input id="text" placeholder="Type a message..." autocomplete="off" maxlength="200">
-    <button type="submit">Send</button>
-  </form>
+  <div id="chips"><button type="button">Opening hours</button><button type="button">Show me the menu</button><button type="button">Where are you located?</button></div>
+  <form id="form"><input id="text" placeholder="Type a message" autocomplete="off" maxlength="200" aria-label="Your message"><button class="btn" type="submit">Send</button></form>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-  // Paste your Invoke URL here, ending with /chat
-  const API_URL = "https://n3jmxn1c33.execute-api.ap-southeast-2.amazonaws.com/chat";
+  // Rotating 3D cup (three.js). If WebGL is missing, the drawn cup stays.
+  (function () {
+    const stage = document.getElementById("stage");
+    if (!stage || !window.THREE) return;
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    stage.style.display = "block";
+    document.getElementById("fallback").style.display = "none";
+    stage.appendChild(renderer.domElement);
 
-  const log = document.getElementById("log");
-  const form = document.getElementById("form");
-  const input = document.getElementById("text");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+    camera.position.set(0, 0.4, 6.4); camera.lookAt(0, 0, 0);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+    const key = new THREE.DirectionalLight(0xfff1dc, 1.1); key.position.set(3, 4, 5); scene.add(key);
+    const rim = new THREE.DirectionalLight(0xf1d6b8, 0.7); rim.position.set(-4, 2, -3); scene.add(rim);
+
+    const radius = (y) => 0.55 + (y + 1.2) / 2.2 * 0.25;            // cup narrows toward the bottom
+    const lathe = (pts, mat) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 64), mat);
+    const both = THREE.DoubleSide;
+
+    const cup = new THREE.Group();
+    cup.add(lathe([[0, -1.2], [0.55, -1.2], [0.8, 1.0]], new THREE.MeshStandardMaterial({ color: 0xd9a95c, roughness: 0.7, side: both })));
+
+    const c = document.createElement("canvas"); c.width = 512; c.height = 128;
+    const g = c.getContext("2d");
+    g.fillStyle = "#5a3a22"; g.fillRect(0, 0, 512, 128);
+    g.fillStyle = "#f1d6b8"; g.font = "800 44px Impact, 'Arial Narrow', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("CLOUD CAFE", 128, 66); g.fillText("CLOUD CAFE", 384, 66);
+    const tex = new THREE.CanvasTexture(c);
+    cup.add(lathe([[radius(-0.55) + 0.012, -0.55], [radius(0.4) + 0.012, 0.4]], new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: both })));
+
+    cup.add(lathe([[0.7, 0.95], [0.88, 0.98], [0.88, 1.12], [0.8, 1.2], [0.62, 1.2], [0.55, 1.32], [0.5, 1.36], [0, 1.36]],
+      new THREE.MeshStandardMaterial({ color: 0xf7f2ea, roughness: 0.4, side: both })));
+
+    const tilt = new THREE.Group(); tilt.rotation.set(0.18, 0, -0.22); tilt.add(cup); scene.add(tilt);
+
+    function fit() { const s = stage.clientWidth; renderer.setSize(s, s); camera.updateProjectionMatrix(); render(); }
+    function render() { renderer.render(scene, camera); }
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let dragging = false, lastX = 0;
+    stage.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener("pointerup", () => { dragging = false; });
+    stage.addEventListener("pointermove", (e) => { if (!dragging) return; cup.rotation.y += (e.clientX - lastX) * 0.012; lastX = e.clientX; render(); });
+    window.addEventListener("resize", fit);
+
+    (function loop() { if (!dragging && !still) cup.rotation.y += 0.012; render(); if (!still) requestAnimationFrame(loop); })();
+    fit();
+  })();
+</script>
+<script src="config.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const panel = $("panel"), launch = $("launch"), log = $("log"), input = $("text");
+  function setOpen(o) { panel.classList.toggle("open", o); launch.setAttribute("aria-expanded", o); if (o) input.focus(); }
+  launch.onclick = () => setOpen(!panel.classList.contains("open"));
+  $("ask").onclick = () => setOpen(true);
+  $("close").onclick = () => { setOpen(false); launch.focus(); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+
+  const h = new Date().getHours(), open = h >= 8 && h < 22, st = $("status");
+  st.textContent = open ? "Open now. Closes at 10 PM." : "Closed now. Opens at 8 AM.";
+  st.classList.toggle("closed", !open);
 
   function add(text, who) {
-    const div = document.createElement("div");
-    div.className = "msg " + who;
-    div.textContent = text;   // textContent keeps user input from running as HTML
-    log.appendChild(div);
-    log.scrollTop = log.scrollHeight;
+    const d = document.createElement("div"); d.className = "msg " + who;
+    d.textContent = text;   // textContent keeps user input from running as HTML
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
   }
-
   add("Hi! Ask me about our hours, menu or location.", "bot");
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const message = input.value.trim();
-    if (!message) return;
-    add(message, "user");
-    input.value = "";
+  /*API*/
+  async function getReply(message) {
     try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message })
-      });
+      const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message }) });
       const data = await res.json();
-      add(data.reply || "Sorry, something went wrong.", "bot");
-    } catch (err) {
-      add("Cannot reach the server. Please try again later.", "bot");
-    }
-  });
+      return data.reply || "Sorry, something went wrong.";
+    } catch (err) { return "Cannot reach the server. Please try again later."; }
+  }
+  /*END*/
+
+  async function send(m) { m = m.trim(); if (!m) return; add(m, "user"); add(await getReply(m), "bot"); }
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); const m = input.value; input.value = ""; send(m); });
+  document.querySelectorAll("#chips button").forEach((b) => b.onclick = () => send(b.textContent));
 </script>
 </body>
 </html>
